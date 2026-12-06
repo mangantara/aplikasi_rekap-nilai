@@ -12,6 +12,9 @@ Pilihan ganda (PG), PG kompleks, Benar/Salah, Menjodohkan, Isian, dan Uraian. PG
 
 1. **Soal & Kunci**: isi kelas, mata pelajaran, tanggal, dan KKTP. Buat butir soal, lalu isi kuncinya (klik atau tempel sekaligus).
 2. **Jawaban**: tempel daftar nama dari Excel, lalu isi jawaban dengan tombol angka (1 = A, 2 = B, …) atau tempel satu blok dari Excel/Sheets.
+   - **Kunci cepat**: kunci juga bisa diisi di baris *Kunci* tabel ini. Klik kotak kunci butir 1, tekan tombol yang sama (1 = A, …; untuk B/S tombol 1 = Benar, 2 = Salah), kursor pindah sendiri. PG kompleks: pilih semua jawaban benar lalu Enter/Spasi. Panah bawah turun ke siswa pertama, panah atas dari siswa pertama naik ke baris kunci.
+   - **Jeda tiap siswa**: setelah butir terakhir seorang siswa diisi, kursor berhenti dulu dan menampilkan total skor serta nilainya, supaya guru sempat menulis nilai di lembar jawaban. Tekan Lanjut, Enter, atau Spasi untuk ke siswa berikutnya. Bisa dimatikan dengan tombol *Jeda tiap siswa*.
+   - **Suara benar/salah**: tiap jawaban PG, PG kompleks, dan B/S yang diisi berbunyi: nada naik = benar, nada tengah = benar sebagian, nada rendah = salah. Bisa dimatikan dengan tombol *Suara*.
 3. **Hasil**: nilai, peringkat (nilai sama mendapat peringkat sama), rata-rata, sebaran, dan daftar siswa yang perlu remedial. Bisa disalin ke Excel/Sheets atau diunduh sebagai CSV.
 4. **Analisis**: tingkat kesulitan (rata-rata skor ÷ poin maksimum) dan daya beda (kelompok atas dan bawah masing-masing sekitar 27%, butuh minimal 4 siswa), beserta saran tindak lanjut.
 5. **Cadangan**: unduh atau salin cadangan `.json`, dan pulihkan di perangkat lain.
