@@ -21,6 +21,16 @@ Pilihan ganda (PG), PG kompleks, Benar/Salah, Menjodohkan, Isian, dan Uraian. PG
 4. **Analisis**: tingkat kesulitan (rata-rata skor ÷ poin maksimum) dan daya beda (kelompok atas dan bawah masing-masing sekitar 27%, butuh minimal 4 siswa), beserta saran tindak lanjut.
 5. **Cadangan**: unduh atau salin cadangan `.json`, dan pulihkan di perangkat lain.
 
+## Impor dari ZipGrade
+
+Tombol **📥 Impor Excel (ZipGrade)** (tab Soal & Kunci dan Jawaban) membaca ekspor ZipGrade "full" (`.xlsx` atau `.csv`, kolom `StudentID`, `Stu1`, `PriKey1`, `Points1`, `Mark1`, …). Berkas dibaca di peramban, tidak diunggah ke mana pun.
+
+- Kunci diambil dari `PriKey`. Jenis ditebak: satu huruf = PG, beberapa huruf = PG kompleks, kunci B/S = Benar/Salah. Jenis dan poin maks bisa dibetulkan di pratinjau.
+- Poin maks PG kompleks = jumlah huruf kunci; skor = pilihan benar − pilihan salah, minimal 0, memilih semua opsi = 0, jawaban persis kunci = penuh. PG/B-S mengikuti poin ZipGrade (biasanya 1).
+- Jawaban ganda di soal tunggal ditandai × dan dihitung salah.
+- Siswa ditempatkan sesuai No. absen (`StudentID`) ke daftar nama yang sudah ada, atau daftar siswa diganti dengan isi berkas.
+- Setelah impor, poin tiap butir tetap bisa diubah di Soal & Kunci dan nilai langsung dihitung ulang.
+
 ## Penyimpanan data
 
 Data tersimpan di peramban perangkat itu saja (localStorage) dan tidak dikirim ke server. Membersihkan data peramban akan menghapusnya, jadi rutin unduh cadangan.
