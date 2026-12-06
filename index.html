@@ -249,6 +249,7 @@ body.kpon #toast{bottom:200px}
 /* ====== PENGATURAN VERSI ====== */
 var MODE = 'login';                 // 'gratis' atau 'login'
 var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbwsw6JzSE2FRS-_gMyp9Lolt6MfMZGGhnYl3oleZ2LvHCWvOXvjCY1orfURdIcG0pc/exec';
+var PRODUK = 'Aplikasi Rekap Nilai';   // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
 var BATAS_SISWA_GRATIS = 10;           // hanya berlaku di versi gratis
 var LYNK_URL = '';                     // isi link produk Lynk.id jika ingin ditampilkan di versi gratis
 
@@ -322,7 +323,7 @@ function bersihJwb(s, v){
   if(s.jenis==='PGK'){
     if(!Array.isArray(v)) return undefined;
     var u=[]; v.forEach(function(x){ x=Math.floor(Number(x)); if(x>=1&&x<=s.opsi&&u.indexOf(x)<0) u.push(x); });
-    return u.sort(function(a,b){return a-b;});
+    return u.length ? u.sort(function(a,b){return a-b;}) : undefined;
   }
   if(s.jenis==='BS'){
     if(!Array.isArray(v)) return undefined;
@@ -536,6 +537,7 @@ function hitung(){
   return {rows:rows, totalMaks:totalMaks, jenisAda:jenisAda, kosongTotal:kosongTotal};
 }
 function urutRanking(rows){ return rows.slice().sort(function(a,b){ return b.nilai-a.nilai || a.i-b.i; }); }
+function peringkat(rows){ var rank = {}, prev = null, pos = 0; urutRanking(rows).forEach(function(r,i){ if(prev===null || r.nilai!==prev){ pos = i+1; prev = r.nilai; } rank[r.sw.id] = pos; }); return rank; }
 function statistik(rows){
   var n = rows.length;
   if(!n) return null;
@@ -852,7 +854,7 @@ function vHasil(){
   if(!S.soal.length || !S.siswa.length) return '<div class="card empty-s"><p>Hasil muncul setelah ada butir soal, siswa, dan jawaban.</p><button class="btn" data-act="tab" data-i="'+(S.soal.length?1:0)+'" type="button">Lengkapi data</button></div>';
   var h = hitung(), st = statistik(h.rows);
   var rows = urut ? urutRanking(h.rows) : h.rows;
-  var rank = {}; urutRanking(h.rows).forEach(function(r,i){ rank[r.sw.id]=i+1; });
+  var rank = peringkat(h.rows);
   var out = '';
   var tk = butirTanpaKunci();
   if(tk.length) out += '<div class="note"><b>'+tk.length+' butir belum ada kunci</b> sehingga skornya 0. Lengkapi di langkah Soal &amp; Kunci.</div>';
@@ -1544,7 +1546,7 @@ function pulihkan(teks){
 }
 function csvEsc(x){ x=String(x); return /[;"\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
 function tabelHasil(sep){
-  var h = hitung(); var rank = {}; urutRanking(h.rows).forEach(function(r,i){ rank[r.sw.id]=i+1; });
+  var h = hitung(); var rank = peringkat(h.rows);
   var head = ['No','Nama'].concat(h.jenisAda.map(function(j){return lj(j);})).concat(['Total poin','Nilai','Status','Peringkat']);
   var lines = [head];
   h.rows.forEach(function(r,i){
@@ -1861,7 +1863,7 @@ function cekEmail(email){
     try{
       ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
       timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} selesai({status:'offline'}); }, 12000);
-      fetch(URL_SCRIPT+'?aksi=cek&email='+encodeURIComponent(email), {method:'GET', redirect:'follow', signal: ctrl?ctrl.signal:undefined})
+      fetch(URL_SCRIPT+'?aksi=cek&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email), {method:'GET', redirect:'follow', signal: ctrl?ctrl.signal:undefined})
         .then(function(r){ return r.text(); })
         .then(function(t){
           var j; try{ j=JSON.parse(t); }catch(e){ selesai({status:'galat'}); return; }
@@ -1900,7 +1902,7 @@ function mulaiLogin(){
     cekEmail(email).then(function(r){
       btn.disabled=false; btn.textContent='Masuk';
       if(r.status==='ok'){ lsSet(SESI, JSON.stringify({email:email, cek:Date.now()})); bukaApp(); }
-      else if(r.status==='tolak'){ m.textContent='Email ini belum terdaftar. Pakai email yang sama dengan saat pembelian di Lynk.id.'; m.hidden=false; }
+      else if(r.status==='tolak'){ m.textContent='Email ini belum terdaftar untuk '+PRODUK+'. Pakai email yang sama dengan saat pembelian di Lynk.id.'; m.hidden=false; }
       else { m.textContent='Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.'; m.hidden=false; }
     });
   });
