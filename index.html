@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekap Nilai & Analisis Butir</title>
+<title>Koreksi Ujian & Rekap Nilai</title>
 <style>
 :root{
   --bg:#f3f4f7; --ink:#1b2230; --muted:#667085; --line:#e3e6ec; --card:#ffffff; --line2:#cbd1db; --hd:#f1f3f7;
@@ -262,7 +262,7 @@ body.kpon #toast{bottom:200px}
 
 <div id="gate" hidden>
   <form class="gbox" id="gateForm" autocomplete="on" novalidate>
-    <h1>Rekap Nilai &amp; Analisis Butir</h1>
+    <h1>Koreksi Ujian &amp; Rekap Nilai</h1>
     <p class="muted">Masukkan email yang Anda pakai saat membeli di Lynk.id.</p>
     <label for="gEmail">Email pembelian</label>
     <input id="gEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="contoh: nama@gmail.com">
@@ -275,7 +275,7 @@ body.kpon #toast{bottom:200px}
 <div id="app" hidden>
   <header class="top">
     <div class="wrap">
-      <div class="tt"><h1>Rekap Nilai &amp; Analisis Butir<span class="badge" id="badge" hidden></span></h1><small id="sub"></small></div>
+      <div class="tt"><h1>Koreksi Ujian &amp; Rekap Nilai<span class="badge" id="badge" hidden></span></h1><small id="sub"></small></div>
       <button class="hbtn" data-act="undo" id="undoBtn" disabled>↶ Urungkan</button>
       <button class="hbtn" data-act="keluar" id="keluarBtn" hidden>Keluar</button>
     </div>
@@ -301,7 +301,8 @@ body.kpon #toast{bottom:200px}
 /* ====== PENGATURAN VERSI ====== */
 var MODE = 'login';                 // 'gratis' atau 'login'
 var URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbwsw6JzSE2FRS-_gMyp9Lolt6MfMZGGhnYl3oleZ2LvHCWvOXvjCY1orfURdIcG0pc/exec';
-var PRODUK = 'Aplikasi Rekap Nilai';   // harus sama dengan nama produk di Lynk (kolom Produk di sheet)
+var PRODUK = 'Koreksi Ujian & Rekap Nilai';   // kolom Produk di sheet harus memuat teks ini (mis. "Aplikasi Koreksi Ujian & Rekap Nilai")
+var PRODUK_LAMA = ['Aplikasi Rekap Nilai'];     // nama lama: pembeli lama tetap bisa masuk
 var BATAS_SISWA_GRATIS = 10;           // hanya berlaku di versi gratis
 var LYNK_URL = '';                     // isi link produk Lynk.id jika ingin ditampilkan di versi gratis
 
@@ -1792,7 +1793,7 @@ function validasiImpor(teks){
   var o;
   try{ o = JSON.parse(teks); }catch(e){ return {err:'Teks bukan cadangan yang valid (format JSON rusak).'}; }
   var d = (o && o.app==='rekap-analisis-butir' && o.data) ? o.data : null;
-  if(!d) return {err:'Berkas ini bukan cadangan aplikasi Rekap Nilai & Analisis Butir.'};
+  if(!d) return {err:'Berkas ini bukan cadangan aplikasi Koreksi Ujian & Rekap Nilai.'};
   var b = bersihkan(d);
   if(!b) return {err:'Isi cadangan tidak lengkap.'};
   if(MODE==='gratis' && b.siswa.length>BATAS_SISWA_GRATIS) return {err:'Cadangan berisi '+b.siswa.length+' siswa, melebihi batas versi gratis ('+BATAS_SISWA_GRATIS+').'};
@@ -1943,7 +1944,7 @@ var KET = {benar:'Benar', salah:'Salah', sebagian:'Sebagian', kosong:'Kosong', t
 var SIMBOL = {benar:'✓', salah:'✗', sebagian:'½', kosong:'–', tanpakunci:'?'};
 function identitasBaris(){
   return [
-    [{v:'Rekap Nilai & Analisis Butir', s:7}],
+    [{v:'Koreksi Ujian & Rekap Nilai', s:7}],
     ['Kelas', S.info.kelas||'-'], ['Mata pelajaran', S.info.mapel||'-'], ['Tanggal', S.info.tanggal||'-'], ['KKTP', S.info.kktp]
   ];
 }
@@ -2565,13 +2566,22 @@ document.addEventListener('change', function(e){
 /* ====== LOGIN ====== */
 function normEmail(e){ return String(e||'').toLowerCase().replace(/\s+/g,''); }
 function cekEmail(email){
+  var daftar = [PRODUK].concat(PRODUK_LAMA||[]);
+  function coba(i){
+    return cekEmailProduk(email, daftar[i]).then(function(r){
+      return (r.status==='tolak' && i+1<daftar.length) ? coba(i+1) : r;
+    });
+  }
+  return coba(0);
+}
+function cekEmailProduk(email, produk){
   return new Promise(function(res){
     var done = false, ctrl = null, timer = null;
     function selesai(x){ if(done) return; done=true; clearTimeout(timer); res(x); }
     try{
       ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
       timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} selesai({status:'offline'}); }, 12000);
-      fetch(URL_SCRIPT+'?aksi=cek&produk='+encodeURIComponent(PRODUK)+'&email='+encodeURIComponent(email), {method:'GET', redirect:'follow', signal: ctrl?ctrl.signal:undefined})
+      fetch(URL_SCRIPT+'?aksi=cek&produk='+encodeURIComponent(produk)+'&email='+encodeURIComponent(email), {method:'GET', redirect:'follow', signal: ctrl?ctrl.signal:undefined})
         .then(function(r){ return r.text(); })
         .then(function(t){
           var j; try{ j=JSON.parse(t); }catch(e){ selesai({status:'galat'}); return; }

@@ -1,4 +1,4 @@
-# Rekap Nilai & Analisis Butir
+# Koreksi Ujian & Rekap Nilai
 
 Aplikasi untuk guru: memasukkan butir soal dan kunci, mengisi jawaban siswa, lalu langsung mendapat nilai, status tuntas/remedial, dan analisis tiap butir soal (tingkat kesulitan dan daya beda).
 
@@ -41,7 +41,8 @@ Data tersimpan di peramban perangkat itu saja (localStorage) dan tidak dikirim k
 |---|---|
 | `MODE` | `'login'` = perlu email pembelian; `'gratis'` = tanpa login, maksimal `BATAS_SISWA_GRATIS` siswa |
 | `URL_SCRIPT` | Alamat Google Apps Script untuk cek email pembelian |
-| `PRODUK` | Nama produk yang dikirim saat login. Harus sama dengan isi kolom **Produk** di sheet pembeli |
+| `PRODUK` | Nama produk yang dikirim saat login (`Koreksi Ujian & Rekap Nilai`). Kolom **Produk** di sheet pembeli harus memuat teks ini, misalnya `Aplikasi Koreksi Ujian & Rekap Nilai` |
+| `PRODUK_LAMA` | Nama produk lama yang tetap diterima (`Aplikasi Rekap Nilai`), supaya pembeli lama tetap bisa masuk |
 | `BATAS_SISWA_GRATIS` | Batas siswa di versi gratis (versi login: 500) |
 | `LYNK_URL` | Tautan halaman produk Lynk.id yang ditampilkan di versi gratis (boleh kosong) |
 
